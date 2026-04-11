@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-dotenv
+beautifulsoup4
+ollama
+pydantic

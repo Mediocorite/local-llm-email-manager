@@ -1,0 +1,19 @@
+# Node modules
+node_modules/
+dist/
+
+# Python environment
+backend/venv/
+__pycache__/
+*.pyc
+
+# Environment Files
+.env
+
+# Database
+*.db
+backend/emails.db
+
+# OS Files
+.DS_Store
+Thumbs.db

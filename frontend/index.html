@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Local Email Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <h1>Email Assistant</h1>
+        <div class="header-controls">
+          <label for="view-mode" class="view-label">Group By:</label>
+          <select id="view-mode" class="glass-select">
+            <option value="category">AI Category</option>
+            <option value="sender">Sender ID</option>
+            <option value="subject">Subject Similarity</option>
+          </select>
+          <button id="sync-btn" class="glass-btn">
+            <span class="sync-icon">⟳</span> Sync Emails
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <aside class="sidebar">
+          <h3>Filters</h3>
+          <ul id="filter-list" class="filter-list">
+            <!-- Dynamically populated based on view mode -->
+          </ul>
+        </aside>
+
+        <section class="email-view">
+          <div id="loading" class="hidden">
+            <div class="progress-box">
+              <h3 id="progress-title" class="progress-title">Delta-Sync Initializing...</h3>
+              <p id="progress-sub" class="progress-sub">Connecting to Gmail securely</p>
+              
+              <div class="progress-bar-container">
+                 <div class="progress-bar" id="prog-download" style="width: 0%; background: #3b82f6;"></div>
+                 <div class="progress-bar" id="prog-ai" style="width: 0%; background: #10b981;"></div>
+              </div>
+              
+              <div class="progress-stats">
+                 <span id="stat-server">Server: 0</span>
+                 <span id="stat-downloaded">Downloaded: 0</span>
+                 <span id="stat-ai">AI Evaluated: 0</span>
+              </div>
+            </div>
+          </div>
+          <div id="email-list" class="email-list">
+            <!-- Email cards will be injected here -->
+          </div>
+        </section>
+      </main>
+
+      <div id="bulk-bar" class="bulk-bar hidden">
+        <span id="selected-count">1 Email Selected</span>
+        <div class="bulk-actions">
+          <button id="btn-mark-read" class="glass-btn">Mark Read</button>
+          <button id="btn-delete" class="glass-btn delete-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
