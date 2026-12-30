@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+{% if let Some(n) = shell.status.erase_pending %}
+<section class="card">
+  <h2>Gmail no longer has {{ n }} emails kept here</h2>
+  <p>If you deleted them in Gmail, erase the local copies too. If this looks wrong, leave them. Erasing cannot be undone.</p>
+  <form method="post" action="/settings/erase" data-guard><button class="button danger">Erase the {{ n }} local copies</button></form>
+</section>
+{% endif %}
+<form method="post" action="/settings" class="settings">
+  {% for e in errors %}<p class="banner bad" role="alert">{{ e }}. Keys were not changed.</p>{% endfor %}
+  <label>Your name on email you send <input name="display_name" value="{{ settings.display_name }}" autocomplete="name"></label>
+  <label class="check"><input type="checkbox" name="ai_enabled" value="1"{% if settings.ai_enabled %} checked{% endif %}> Sort inbox email into categories with Ollama on the laptop</label>
+  <label>Ollama model <input name="ai_model" value="{{ settings.ai_model }}" autocapitalize="off" autocomplete="off"></label>
+  {% if !ai_error.is_empty() %}<p class="state bad">{{ ai_error }}</p>{% endif %}
+  <h2>Keys</h2>
+  <p class="dim">Separate several keys with spaces. Examples: x, D, ctrl-d, space, enter, pagedown. An empty box keeps the current keys.</p>
+  <div class="keygrid">
+    {% for a in actions() %}
+    <label>{{ a.label() }} <input name="key-{{ a.name() }}" value="{{ keys(a) }}" class="mono" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    {% endfor %}
+  </div>
+  <div class="acts sticky"><button class="button primary">Save</button></div>
+</form>
+{% endblock %}

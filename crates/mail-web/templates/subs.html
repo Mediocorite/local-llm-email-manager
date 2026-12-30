@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block top %}<h1>Subscriptions</h1><span class="mono dim filter">{{ subs.len() }} senders</span>{% endblock %}
+{% block main %}
+<ul class="subs">
+  {% for s in subs %}
+  <li class="sub">
+    <a href="{{ mails_link(s) }}">
+      <span class="who">{% if s.name.is_empty() %}{{ s.sender }}{% else %}{{ s.name }}{% endif %}</span>
+      <span class="mono dim">{{ s.sender }}</span>
+      <span class="dim">{{ s.total }} email{% if s.total != 1 %}s{% endif %}, {{ s.unread }} unread, latest {{ time(s) }}{% if s.flagged > 0 %}, {{ s.flagged }} flagged{% endif %}</span>
+      {% if s.still_sending %}<span class="state warn">Still sending after you unsubscribed</span>{% else if s.unsubscribed %}<span class="state good">Unsubscribed</span>{% endif %}
+    </a>
+    <div class="acts">
+      {% if !s.unsubscribed || s.still_sending %}
+      <form method="post" action="/subscriptions/leave" data-guard>
+        <input type="hidden" name="sender" value="{{ s.sender }}"><input type="hidden" name="unsubscribe" value="1">
+        <button class="button small" data-act="unsubscribe">Unsubscribe</button>
+      </form>
+      <a class="button small danger" href="/subscriptions/confirm?sender={{ s.sender|urlencode }}" data-act="unsubscribe-delete">Unsubscribe + delete all</a>
+      {% else %}
+      <a class="button small danger" href="/subscriptions/confirm?sender={{ s.sender|urlencode }}" data-act="unsubscribe-delete">Delete all</a>
+      {% endif %}
+    </div>
+  </li>
+  {% else %}<li class="empty">No mailing lists found.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+{% block hints %}
+<span><kbd>{{ shell.hint("unsubscribe") }}</kbd> Unsubscribe</span>
+<span><kbd>{{ shell.hint("unsubscribe-delete") }}</kbd> Unsubscribe + delete all</span>
+<span><kbd>{{ shell.hint("back") }}</kbd> Back</span>
+{% endblock %}

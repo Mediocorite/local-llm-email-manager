@@ -1,19 +1,15 @@
-# Node modules
-node_modules/
-dist/
+# Rust
+target/
 
-# Python environment
-backend/venv/
-__pycache__/
-*.pyc
-
-# Environment Files
+# Never commit mail, sign-in files or local settings
+*.db
+*.db-*
+*.eml
+client_secret*.json
+client.json
+token.json
 .env
 
-# Database
-*.db
-backend/emails.db
-
-# OS Files
+# OS files
 .DS_Store
 Thumbs.db

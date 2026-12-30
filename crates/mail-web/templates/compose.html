@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<form method="post" action="/compose" class="compose" data-guard>
+  {% if !error.is_empty() %}<p class="banner bad" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="once" value="{{ once }}">
+  {% if let Some(id) = draft.reply_to %}<input type="hidden" name="reply_to" value="{{ id }}">{% endif %}
+  {% if let Some(id) = draft.forward_of %}<input type="hidden" name="forward_of" value="{{ id }}">{% endif %}
+  <label>To <input name="to" value="{{ draft.to }}" autocapitalize="off" autocomplete="off" inputmode="email"{% if draft.to.is_empty() %} autofocus{% endif %}></label>
+  <label>Cc <input name="cc" value="{{ draft.cc }}" autocapitalize="off" autocomplete="off" inputmode="email"></label>
+  <label>Bcc <input name="bcc" value="{{ draft.bcc }}" autocapitalize="off" autocomplete="off" inputmode="email"></label>
+  <label>Subject <input name="subject" value="{{ draft.subject }}" autocomplete="off"></label>
+  <textarea name="body" aria-label="Message" rows="18"{% if !draft.to.is_empty() %} autofocus{% endif %}>
+{{ draft.body }}</textarea>
+  {% if !files.is_empty() %}<p class="dim">Also sends: {% for f in files %}{{ f }}{% if !loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  <div class="acts"><button class="button primary">Send</button><a class="button" href="/">Throw away</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block top %}
+<h1>{{ shell.folder_name() }}</h1>
+{% if shell.query.time.name() != "any" %}<span class="mono dim filter">{{ shell.query.time.label() }}</span>{% endif %}
+<form class="search" action="/" role="search">
+  {% if shell.query.folder != "INBOX" %}<input type="hidden" name="folder" value="{{ shell.query.folder }}">{% endif %}
+  <input type="search" name="q" value="{{ shell.query.search }}" placeholder="Search email" aria-label="Search email" title="Also: from:, to:, subject:, is:unread, is:flagged, has:attachment" data-act="search">
+  <kbd>{{ shell.hint("search") }}</kbd>
+</form>
+{% endblock %}
+{% block main %}
+<form method="post" action="/act" class="list">
+  <input type="hidden" name="back" value="{{ here }}">
+  <div class="bar">
+    <label class="check"><input type="checkbox" id="all" data-act="tag-all"><span class="wide-only">Select all</span></label>
+    <div class="acts">
+      {% if in_trash() %}
+      <button class="button small" name="do" value="inbox" data-act="archive">Move to inbox</button>
+      {% else %}
+      <button class="button small" name="do" value="archive" data-act="archive">Archive</button>
+      {% endif %}
+      {% if shell.query.folder != "TRASH" %}<button class="button small" name="do" value="trash" data-act="delete">Delete</button>{% endif %}
+      <button class="button small" name="do" value="read" data-act="toggle-read">Read</button>
+      <button class="button small" name="do" value="unread" data-act="mark-unread">Unread</button>
+      <button class="button small" name="do" value="flag" data-act="flag">Flag</button>
+      <button class="button small wide-only" name="do" value="unflag" data-act="unflag">Unflag</button>
+    </div>
+    <span class="mono dim count">{% if total > 0 %}{{ first + 1 }}-{{ last() }} of {% endif %}{{ total }}</span>
+  </div>
+  {% for r in rows %}
+  <div class="row{% if r.unread %} unread{% endif %}{% if r.flagged %} flagged{% endif %}" data-id="{{ r.id }}" data-sender="{{ r.from.addr }}">
+    <label class="check"><input type="checkbox" name="id" value="{{ r.id }}" aria-label="Select email from {{ who(r) }}"></label>
+    <a href="{{ mail_link(r) }}">
+      <span class="avatar c{{ color(r) }}" aria-hidden="true">{{ initials(r) }}</span>
+      <span class="who">{% if r.flagged %}<span class="flag" title="Flagged">⚑</span> {% endif %}{{ who(r) }}</span>
+      <span class="subject">{% if r.subject.is_empty() %}(no subject){% else %}{{ r.subject }}{% endif %}</span>
+      <span class="tags">{% if let Some(c) = r.category %}<span class="tag">{{ c }}</span>{% endif %}{% if r.attachments > 0 %}<span class="tag">file</span>{% endif %}</span>
+      <time class="mono">{{ time(r) }}</time>
+    </a>
+  </div>
+  {% else %}
+  <p class="empty">{% if shell.status.listed %}Nothing here.{% else %}Waiting for the first emails from Gmail.{% endif %}</p>
+  {% endfor %}
+</form>
+<nav class="pages">
+  {% if let Some(url) = newer %}<a class="button" href="{{ url }}" data-act="page-back">{% if shell.query.oldest_first %}Older{% else %}Newer{% endif %}</a>{% endif %}
+  {% if let Some(url) = older %}<a class="button" href="{{ url }}" data-act="page-on">{% if shell.query.oldest_first %}Newer{% else %}Older{% endif %}</a>{% endif %}
+</nav>
+{% endblock %}
+{% block hints %}
+<span><kbd>{{ shell.hint("next") }}</kbd> <kbd>{{ shell.hint("prev") }}</kbd> Next, previous</span>
+<span><kbd>{{ shell.hint("open") }}</kbd> Open</span>
+<span><kbd>{{ shell.hint("tag") }}</kbd> Tag</span>
+<span><kbd>{{ shell.hint("delete") }}</kbd> Delete</span>
+<span><kbd>{{ shell.hint("undo") }}</kbd> Undo</span>
+<span><kbd>{{ shell.hint("archive") }}</kbd> Archive</span>
+<span><kbd>{{ shell.hint("flag") }}</kbd> Flag</span>
+{% endblock %}

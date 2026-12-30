@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<table class="help">
+  {% for a in actions() %}
+  <tr><td>{% for k in shell.map.keys(**a) %}<kbd>{{ k }}</kbd> {% endfor %}</td><td>{{ a.label() }}</td></tr>
+  {% endfor %}
+</table>
+<p class="dim pad">Change keys in <a href="/settings">Settings</a>. With emails selected, actions apply to all of them.</p>
+{% endblock %}

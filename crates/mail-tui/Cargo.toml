@@ -1,0 +1,15 @@
+[package]
+name = "mail-tui"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = "0.4.46"
+mail-core = { version = "0.1.0", path = "../mail-core" }
+ratatui = "0.30.2"
+tempfile = "3.27.0"
+textwrap = "0.16.4"
+tokio = { version = "1.55.0", features = ["rt"] }
+unicode-width = "0.2.3"

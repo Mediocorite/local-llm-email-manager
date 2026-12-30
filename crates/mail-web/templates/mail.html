@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block top %}
+<a class="button small" href="{{ back }}" data-act="back">Back</a>
+<div class="acts steps">
+  {% if let Some(url) = prev %}<a class="button small" href="{{ url }}" data-act="prev">Previous</a>{% endif %}
+  {% if let Some(url) = next %}<a class="button small" href="{{ url }}" data-act="next">Next</a>{% endif %}
+</div>
+{% endblock %}
+{% block main %}
+<article class="mail">
+  <h1>{% if mail.row.subject.is_empty() %}(no subject){% else %}{{ mail.row.subject }}{% endif %}</h1>
+  <dl>
+    <dt>From</dt><dd>{{ mail.row.from.full() }}</dd>
+    <dt>To</dt><dd>{{ join(mail.to) }}</dd>
+    {% if !mail.cc.is_empty() %}<dt>Cc</dt><dd>{{ join(mail.cc) }}</dd>{% endif %}
+    <dt>Date</dt><dd>{{ date() }}{% if let Some(c) = mail.row.category %} <span class="tag">{{ c }}</span>{% endif %}</dd>
+  </dl>
+  <div class="acts">
+    <a class="button small" href="/compose?mode=reply&amp;id={{ mail.row.id }}" data-act="reply">Reply</a>
+    <a class="button small" href="/compose?mode=all&amp;id={{ mail.row.id }}" data-act="group-reply">Reply to all</a>
+    <a class="button small" href="/compose?mode=forward&amp;id={{ mail.row.id }}" data-act="forward">Forward</a>
+    <form method="post" action="/act">
+      <input type="hidden" name="id" value="{{ mail.row.id }}">
+      <input type="hidden" name="back" value="{% if let Some(url) = next %}{{ url }}{% else %}{{ back }}{% endif %}">
+      {% if in_inbox() %}
+      <button class="button small" name="do" value="archive" data-act="archive">Archive</button>
+      {% else %}
+      <button class="button small" name="do" value="inbox" data-act="archive">Move to inbox</button>
+      {% endif %}
+      <button class="button small" name="do" value="trash" data-act="delete">Delete</button>
+    </form>
+    <form method="post" action="/act">
+      <input type="hidden" name="id" value="{{ mail.row.id }}">
+      <input type="hidden" name="back" value="{{ here }}">
+      <button class="button small" name="do" value="{% if mail.row.flagged %}unflag{% else %}flag{% endif %}" data-act="flag">{% if mail.row.flagged %}Unflag{% else %}Flag{% endif %}</button>
+    </form>
+    <form method="post" action="/act">
+      <input type="hidden" name="id" value="{{ mail.row.id }}">
+      <input type="hidden" name="back" value="{{ back }}">
+      <button class="button small" name="do" value="unread" data-act="toggle-read">Unread</button>
+    </form>
+    {% if mail.row.unsubscribable %}
+    <form method="post" action="/subscriptions/leave">
+      <input type="hidden" name="sender" value="{{ mail.row.from.addr }}">
+      <input type="hidden" name="unsubscribe" value="1">
+      <button class="button small" data-act="unsubscribe">Unsubscribe</button>
+    </form>
+    {% endif %}
+    <a class="button small" href="{{ gmail }}" target="_blank" rel="noopener noreferrer" data-act="open-in-gmail">Open in Gmail</a>
+  </div>
+  {% if !mail.files.is_empty() %}
+  <ul class="files" id="files">
+    {% for f in mail.files %}<li><a href="/m/{{ mail.row.id }}/file/{{ loop.index0 }}" download>{{ f.name }}</a> <span class="mono dim">{{ size(f.size) }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <div class="body">{% if mail.body.is_empty() %}This email has no text. Open it in Gmail to see it.{% endif %}{% for p in pieces() %}{% match p %}{% when Piece::Text(t) %}{{ t }}{% when Piece::Link(url, label) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" title="{{ url }}">{{ label }}</a>{% endmatch %}{% endfor %}</div>
+  {% if !mail.links.is_empty() %}
+  <details class="links" id="links"><summary>{{ mail.links.len() }} links</summary>
+    <ol>{% for l in mail.links %}<li><a href="{{ l }}" target="_blank" rel="noopener noreferrer">{{ l }}</a></li>{% endfor %}</ol>
+  </details>
+  {% endif %}
+</article>
+{% endblock %}
+{% block hints %}
+<span><kbd>{{ shell.hint("next") }}</kbd> <kbd>{{ shell.hint("prev") }}</kbd> Next, previous</span>
+<span><kbd>{{ shell.hint("reply") }}</kbd> Reply</span>
+<span><kbd>{{ shell.hint("delete") }}</kbd> Delete</span>
+<span><kbd>{{ shell.hint("undo") }}</kbd> Undo</span>
+<span><kbd>{{ shell.hint("open-in-gmail") }}</kbd> Gmail</span>
+<span><kbd>{{ shell.hint("back") }}</kbd> Back</span>
+{% endblock %}

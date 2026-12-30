@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="card">
+  <h2>{{ heading }}</h2>
+  <p>{{ text }}</p>
+  <div class="acts">
+    {% if let Some(url) = link %}<a class="button primary" href="{{ url }}" target="_blank" rel="noopener noreferrer">Open the sender's page</a>{% endif %}
+    {% if !button.is_empty() %}
+    <form method="post" action="{{ action }}" data-guard>
+      {% for f in fields %}<input type="hidden" name="{{ f.0 }}" value="{{ f.1 }}">{% endfor %}
+      <button class="button danger">{{ button }}</button>
+    </form>
+    {% endif %}
+    <a class="button" href="{{ back }}" data-act="back">{% if button.is_empty() %}Done{% else %}Cancel{% endif %}</a>
+  </div>
+</section>
+{% endblock %}

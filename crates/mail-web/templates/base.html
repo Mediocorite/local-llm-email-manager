@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E0E11">
+<title>{% if !shell.title.is_empty() %}{{ shell.title }} · {% endif %}{{ shell.app() }}</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/app.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body data-page="{{ shell.page }}" data-keys="{{ shell.keys }}" data-version="{{ shell.version }}">
+<input type="checkbox" id="nav" class="nav-toggle" aria-label="Show navigation">
+<aside class="side">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span><span class="brand-name">{{ shell.app() }}</span>
+    <label for="nav" class="icon-button close" title="Hide navigation">✕</label>
+  </div>
+  <a class="button primary wide" href="/compose" data-act="compose">New message</a>
+  <nav aria-label="Folders">
+    <h2>Folders</h2>
+    {% for f in shell.folders %}
+    <a href="{{ shell.folder_link(f.id) }}"{% if shell.page == "list" && f.id == shell.query.folder %} class="on" aria-current="page"{% endif %}><span>{{ f.name }}</span>{% if f.unread > 0 %}<b>{{ f.unread }}</b>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  <nav aria-label="Time filter">
+    <h2>Time filter</h2>
+    {% for t in shell.times %}
+    <a href="{{ shell.time_link(t.0) }}"{% if t.0 == shell.query.time %} class="on"{% endif %}><span>{{ t.0.label() }}</span><b>{{ t.1 }}</b></a>
+    {% endfor %}
+    <a href="{{ shell.sort_link() }}" data-act="sort"><span>{% if shell.query.oldest_first %}Newest first{% else %}Oldest first{% endif %}</span><b>⇅</b></a>
+  </nav>
+  {% if shell.show_categories %}
+  <nav aria-label="AI categories">
+    <h2>AI categories</h2>
+    <a href="{{ shell.category_link("") }}"{% if shell.category().is_empty() %} class="on"{% endif %}><span>All categories</span></a>
+    {% for c in shell.categories %}
+    <a href="{{ shell.category_link(c.0) }}"{% if shell.category() == c.0 %} class="on"{% endif %}><span>{{ c.0 }}</span><b>{{ c.1 }}</b></a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <nav aria-label="More" class="more">
+    <a href="/subscriptions" data-act="subscriptions"{% if shell.page == "subs" %} class="on"{% endif %}><span>Subscriptions</span><b>{{ shell.subscriptions }}</b></a>
+    <a href="/outbox" data-act="outbox"{% if shell.page == "outbox" %} class="on"{% endif %}><span>Outbox</span>{% if shell.problems() %}<b class="bad">{{ shell.status.outbox_problems }}</b>{% endif %}</a>
+    <a href="/settings" data-act="settings"{% if shell.page == "settings" %} class="on"{% endif %}><span>Settings</span></a>
+  </nav>
+  <div class="account">
+    <span class="mono">{{ shell.email }}</span>
+    {% let state = shell.state() %}
+    <span class="state {{ state.0 }}">{{ state.1 }}</span>
+    <form method="post" action="/sync"><input type="hidden" name="back" value="{{ shell.list_link() }}"><button class="button small" data-act="sync">Sync now</button></form>
+  </div>
+</aside>
+<div class="main">
+  <header class="top">
+    <label for="nav" class="icon-button" title="Show or hide navigation" data-act="sidebar">☰</label>
+    {% block top %}<h1>{{ shell.title }}</h1>{% endblock %}
+  </header>
+  {% if shell.status.erase_pending.is_some() && shell.page != "settings" %}
+  <p class="banner bad">Gmail no longer has many emails that are kept here. <a href="/settings">Decide in Settings</a></p>
+  {% endif %}
+  {% if shell.problems() && shell.page != "outbox" %}
+  <p class="banner bad">An email was not sent. <a href="/outbox">Open the outbox</a></p>
+  {% endif %}
+  {% if !shell.note.is_empty() %}
+  <div class="banner" role="status"><span>{{ shell.note }}</span>
+    {% if shell.can_undo %}<form method="post" action="/undo"><input type="hidden" name="back" value="{{ shell.list_link() }}"><button class="button small">Undo</button></form>{% endif %}</div>
+  {% endif %}
+  <main>{% block main %}{% endblock %}</main>
+  <footer class="keys" aria-label="Keyboard hints">
+    {% block hints %}{% endblock %}
+    <a href="/help" data-act="help"><kbd>{{ shell.hint("help") }}</kbd> All keys</a>
+  </footer>
+</div>
+<form method="post" action="/undo" hidden><input type="hidden" name="back" value="{{ shell.list_link() }}"><button data-act="undo">Undo</button></form>
+</body>
+</html>

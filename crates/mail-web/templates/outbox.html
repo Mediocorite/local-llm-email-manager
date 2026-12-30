@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<ul class="subs">
+  {% for m in items %}
+  <li class="sub">
+    <div><span class="who">{% if m.subject.is_empty() %}(no subject){% else %}{{ m.subject }}{% endif %}</span>
+      <span class="dim">To {{ m.recipients }}</span>
+      <span class="state {% if stuck(m) %}bad{% else %}good{% endif %}">{{ describe(m) }}{% if !m.error.is_empty() %} ({{ m.error }}){% endif %}</span></div>
+    <form method="post" action="/outbox" class="acts">
+      <input type="hidden" name="seq" value="{{ m.seq }}">
+      {% if stuck(m) %}<button class="button small" name="do" value="retry">Send again</button>{% endif %}
+      <button class="button small danger" name="do" value="discard">Remove</button>
+    </form>
+  </li>
+  {% else %}<li class="empty">Nothing waiting to be sent.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
